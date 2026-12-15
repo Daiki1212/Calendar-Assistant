@@ -1,7 +1,14 @@
+export type OllamaWeekday = "montag" | "dienstag" | "mittwoch" | "donnerstag" | "freitag" | "samstag" | "sonntag";
+
+export type OllamaDateExpression =
+    | { kind: "relative"; daysFromToday: number }
+    | { kind: "weekday"; weekday: OllamaWeekday; nextWeek: boolean }
+    | { kind: "calendar"; day: number; month: number; year: number | null }
+    | { kind: "missing" };
+
 export interface OllamaCalendarResponse {
-    type: "create-calendar-event" | "needs-clarification";
     title: string | null;
-    start: string | null;
+    date: OllamaDateExpression;
+    time: string | null;
     durationInMinutes: number | null;
-    clarificationQuestion: string | null;
 }

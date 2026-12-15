@@ -6,6 +6,9 @@ import {GoogleAuthClientFactory} from "./infrastructure/google/auth/GoogleAuthCl
 import {GoogleCalendarGateway} from "./infrastructure/google/calendar/GoogleCalendarGateway.js";
 import {GoogleCalendarPortAdapter} from "./infrastructure/google/calendar/GoogleCalendarPortAdapter.js";
 import {ScheduleCalendarEventService} from "./application/calendar/services/ScheduleCalendarEventService.js";
+import {RemoveCalendarEventService} from "./application/calendar/services/RemoveCalendarEventService.js";
+import {CalendarEventDraftResolver} from "./application/calendar/services/CalendarEventDraftResolver.js";
+import {InMemoryPendingEventStore} from "./infrastructure/memory/InMemoryPendingEventStore.js";
 
 async function main(): Promise<void> {
     const botConfig = config.discord;
@@ -18,9 +21,16 @@ async function main(): Promise<void> {
 
     const googleGateway = new GoogleCalendarGateway(googleAuth, config.google.calendarId);
     const googleCalendar = new GoogleCalendarPortAdapter(googleGateway);
-    const scheduleCalendarEventService = new ScheduleCalendarEventService(googleCalendar);
+    const pendingEventStore = new InMemoryPendingEventStore();
+    const scheduleCalendarEventService = new ScheduleCalendarEventService(googleCalendar, pendingEventStore);
+    const removeCalendarEventService = new RemoveCalendarEventService(googleCalendar);
 
-    const assistant = new Assistant(ollamaParser, scheduleCalendarEventService);
+    const assistant = new Assistant(
+        ollamaParser,
+        new CalendarEventDraftResolver(),
+        scheduleCalendarEventService,
+        removeCalendarEventService,
+    );
 
     const bot = new DiscordBot(botConfig, assistant)
 
