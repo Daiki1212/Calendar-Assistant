@@ -15,17 +15,17 @@
   "type": "module",
   "homepage": "https://github.com/Daiki1212/Calendar-Assistant#readme",
   "dependencies": {
-    "discord.js": "^14.27.0",
-    "dotenv": "^17.4.2",
-    "googleapis": "^181.0.0",
+    "discord.js": "^14.28.1",
+    "dotenv": "^18.0.9",
+    "googleapis": "^189.0.0",
     "luxon": "^3.7.2",
-    "ollama": "^0.6.3",
+    "ollama": "^0.6.4",
     "zod": "^4.6.5"
   },
   "devDependencies": {
-    "@types/luxon": "^3.7.5",
-    "@types/node": "^26.5.1",
-    "tsx": "^4.23.13",
+    "@types/luxon": "^3.7.6",
+    "@types/node": "^26.6.6",
+    "tsx": "^4.23.15",
     "typescript": "^7.0.2"
   }
 }

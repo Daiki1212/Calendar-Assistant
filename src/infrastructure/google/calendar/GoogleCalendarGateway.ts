@@ -24,21 +24,19 @@ export class GoogleCalendarGateway {
         });
 
         return (response.data.items ?? [])
-          .map(event => ({
-            title:
-              event.summary ??
-              "Unbenannter Termin",
+            .filter(event => this.blocksTimeSlot(event))
+            .map(event => ({
+                title: event.summary ?? "Unbenannter Termin",
+                start: event.start!.dateTime!,
+                end: event.end!.dateTime!,
+            }));
+    }
 
-            start:
-              event.start?.dateTime ??
-              event.start?.date ??
-              "",
+    private blocksTimeSlot(event: calendar_v3.Schema$Event): boolean {
+        const isMarkedAsFree = event.transparency === "transparent";
+        const isAllDay = !event.start?.dateTime || !event.end?.dateTime;
 
-            end:
-              event.end?.dateTime ??
-              event.end?.date ??
-              "",
-        }));
+        return !isMarkedAsFree && !isAllDay;
     }
 
     public async createEvent(title: string, start: string, end: string): Promise<CalendarEventCreate> {
@@ -59,5 +57,12 @@ export class GoogleCalendarGateway {
             end: event.end?.dateTime ?? end,
             externalUrl: event.htmlLink ?? null,
         };
+    }
+
+    public async deleteEvent(eventId: string): Promise<void> {
+        await this.calendar.events.delete({
+            calendarId: this.calendarId,
+            eventId,
+        });
     }
 }
